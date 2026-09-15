@@ -169,8 +169,7 @@ a Creative Commons Attribution 4.0 International License (CC BY
   <monospace>matreex</monospace> IPM simulations, it is also possible to
   include temporally variable climatic conditions, natural disturbances,
   harvesting scenarios and regional dispersal affecting population
-  dynaminc depending on tree species sensitivity and stand
-  structure.</p>
+  dynamic depending on tree species sensitivity and stand structure.</p>
 </sec>
 <sec id="state-of-the-field">
   <title>State of the field</title>
@@ -342,7 +341,7 @@ Sim  %&gt;%
     <title>Regional dispersal</title>
     <p>Most stand-scale forest dynamics models simulate closed systems,
     where only the tree species already present in the stand contribute
-    to the recruitment of new trees. This limitation perclude the
+    to the recruitment of new trees. This limitation preclude the
     simulation of immigration from external species, which is a key
     process of forest dynamics, particularily under climate change. To
     overcome this limitation, we included the possibility to split the
@@ -377,12 +376,12 @@ Sim  %&gt;%
         This is easily connected with management guidelines.</p>
       </list-item>
       <list-item>
-        <p>Third, we implement an unven-aged harvesting. The uneven-aged
-        harvest scenario consists in selective harvesting across all
-        size classes with the objective to reach a stable size structure
-        with continuous replacement of large mature trees. This scenario
-        depends on the basal area of the stand and the size distribution
-        of the trees (building on Lafond et al.
+        <p>Third, we implement an uneven-aged harvesting. The
+        uneven-aged harvest scenario consists in selective harvesting
+        across all size classes with the objective to reach a stable
+        size structure with continuous replacement of large mature
+        trees. This scenario depends on the basal area of the stand and
+        the size distribution of the trees (building on Lafond et al.
         (<xref alt="2014" rid="ref-Lafond2014" ref-type="bibr">2014</xref>)).
         These three managements are described in the
         <ext-link ext-link-type="uri" xlink:href="https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/Harvesting.html">matreex
@@ -413,7 +412,7 @@ Sim  %&gt;%
   <p><monospace>matreex</monospace> is an open-source package made
   available under the MIT license. Installation and usage instructions
   can be found at the
-  <ext-link ext-link-type="uri" xlink:href="https://lessem.pages-forge.inrae.fr/rpackages/matreex/">website</ext-link></p>
+  <ext-link ext-link-type="uri" xlink:href="https://lessem.pages-forge.inrae.fr/rpackages/matreex/">website</ext-link>.</p>
 </sec>
 <sec id="ai-usage-disclosure">
   <title>AI usage disclosure</title>
@@ -494,7 +493,7 @@ Sim  %&gt;%
         <name><surname>Zavala</surname><given-names>Miguel A.</given-names></name>
         <name><surname>Salguero-Gomez</surname><given-names>Roberto</given-names></name>
       </person-group>
-      <article-title>Demographic performance of european tree species at their hot and cold climatic edges</article-title>
+      <article-title>Demographic performance of European tree species at their hot and cold climatic edges</article-title>
       <source>Journal of Ecology</source>
       <year iso-8601-date="2021">2021</year>
       <volume>109</volume>
@@ -521,12 +520,12 @@ Sim  %&gt;%
       <article-title>Beyond mean fitness: Demographic stochasticity and resilience matter at tree species climatic edges</article-title>
       <source>Global Ecology and Biogeography</source>
       <year iso-8601-date="2023">2023</year>
-      <volume>n/a</volume>
-      <issue>n/a</issue>
+      <volume>32</volume>
+      <issue>4</issue>
       <uri>https://onlinelibrary.wiley.com/doi/abs/10.1111/geb.13640</uri>
       <pub-id pub-id-type="doi">10.1111/geb.13640</pub-id>
-      <fpage></fpage>
-      <lpage></lpage>
+      <fpage>573</fpage>
+      <lpage>585</lpage>
     </element-citation>
   </ref>
   <ref id="ref-ellner2016">
@@ -600,7 +599,7 @@ Sim  %&gt;%
         <name><surname>Senf</surname><given-names>Cornelius</given-names></name>
         <name><surname>Kunstler</surname><given-names>Georges</given-names></name>
       </person-group>
-      <article-title>Competition, dispersal and disturbances drive the transient response of forest composition to climate change across europe</article-title>
+      <article-title>Competition, dispersal and disturbances drive the transient response of forest composition to climate change across Europe</article-title>
     </element-citation>
   </ref>
   <ref id="ref-barangerprep">

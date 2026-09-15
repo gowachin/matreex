@@ -66,7 +66,7 @@ Statement of need: A section that clearly illustrates the research purpose of th
 IPMs are rarely applied to forest ecosystems due to the complexity of tree growth kernels, which are challenging to integrate, making the construction of forest IPMs particularly difficult.
 `matreex` is an R package specifically designed to build IPMs and run simulations for European forests.
 These IPMs can be used by the forest ecology research community, to study population dynamic and forest communities trajectories.
-In `matreex` IPM simulations, it is also possible to include temporally variable climatic conditions, natural disturbances, harvesting scenarios and regional dispersal affecting population dynaminc depending on tree species sensitivity and stand structure.
+In `matreex` IPM simulations, it is also possible to include temporally variable climatic conditions, natural disturbances, harvesting scenarios and regional dispersal affecting population dynamic depending on tree species sensitivity and stand structure.
 
 # State of the field
 
@@ -173,7 +173,7 @@ Disturbances in `matreex` are described in details in @barrere2024 and in @barre
 ## Regional dispersal
 
 Most stand-scale forest dynamics models simulate closed systems, where only the tree species already present in the stand contribute to the recruitment of new trees.
-This limitation perclude the simulation of immigration from external species, which is a key process of forest dynamics, particularily under climate change.
+This limitation preclude the simulation of immigration from external species, which is a key process of forest dynamics, particularily under climate change.
 To overcome this limitation, we included the possibility to split the recruitment function in two component : (i) within-plot dispersal that depends on the sum of basal area of fecund tree species in the plot, and (ii) external dispersal that depends on the regional pool.
 This regional pool approach is extensively presented in @barrereprep.
 
@@ -190,7 +190,7 @@ Trees are harvested with successive thinning during stand development until the 
 Thinning harvest are based on the distance to a self-thinning boundary, based on @Aussenac2021.
 This is easily connected with management guidelines.
 
-- Third, we implement an unven-aged harvesting.
+- Third, we implement an uneven-aged harvesting.
 The uneven-aged harvest scenario consists in selective harvesting across all size classes with the objective to reach a stable size structure with continuous replacement of large mature trees.
 This scenario depends on the basal area of the stand and the size distribution of the trees (building on @Lafond2014).
 These three managements are described in the [matreex harvesting vignette](https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/Harvesting.html).
@@ -202,7 +202,7 @@ It has already been used in several scientific publications tackling diverse sci
 The ability to simulate forests easily with a dedicated R package will help ecologists to analyse the effect of climate change, shifting disturbance regimes, and their interplay with forest management across European forests.
 
 `matreex` is an open-source package made available under the MIT license.
-Installation and usage instructions can be found at the [website](https://lessem.pages-forge.inrae.fr/rpackages/matreex/)
+Installation and usage instructions can be found at the [website](https://lessem.pages-forge.inrae.fr/rpackages/matreex/).
 
 # AI usage disclosure
 
