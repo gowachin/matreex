@@ -2,6 +2,7 @@
 devtools::load_all('.')
 devtools::document('.')
 devtools::test()
+# devtools::check(vignettes = FALSE)
 devtools::check()
 
 pkgdown::init_site()

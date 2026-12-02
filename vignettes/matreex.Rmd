@@ -350,7 +350,7 @@ max_t <- max(Picea_sim$time)
 
 # Filter example to extract the size distribution
 Picea_sim %>% 
-    dplyr::filter(grepl("m", var), time == max_t) %>% 
+    dplyr::filter(grepl("n", var), time == max_t) %>% 
     dplyr::select(size, value)
 ```
 
