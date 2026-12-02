@@ -13,7 +13,7 @@
 #' The lag was computed by Kunstler and missing values for Betula, 
 #' Juniperus_thurifera, Prunus_padus, Quercus_faginea and Quercus_pyrenaica
 #' are set with the mean of other species. More details is given in 
-#' https://github.com/gowachin/matreex/issues/10
+#' https://forge.inrae.fr/lessem/rpackages/matreex/-/issues/10
 #'
 #' @name fit_data
 #' @aliases fit_species
@@ -26,67 +26,31 @@
 "lag_species"
 
 #' @rdname fit_data
-"fit_Abies_alba"
-
-#' @rdname fit_data
-"fit_Acer_campestre"
-
-#' @rdname fit_data
-"fit_Acer_pseudoplatanus"
-
-#' @rdname fit_data
-"fit_Alnus_glutinosa"
-
-#' @rdname fit_data
-"fit_Betula"
-
-#' @rdname fit_data
-"fit_Carpinus_betulus"
-
-#' @rdname fit_data
-"fit_Fagus_sylvatica"
-
-#' @rdname fit_data
-"fit_Fraxinus_excelsior"
-
-#' @rdname fit_data
-"fit_Juniperus_thurifera"
-
-#' @rdname fit_data
-"fit_Larix_decidua"
-
-#' @rdname fit_data
-"fit_Picea_abies"
-
-#' @rdname fit_data
-"fit_Pinus_halepensis"
-
-#' @rdname fit_data
-"fit_Pinus_nigra"
+"fit_Pinus_sylvestris"
 
 #' @rdname fit_data
 "fit_Pinus_pinaster"
 
 #' @rdname fit_data
-"fit_Pinus_pinea"
+"fit_Picea_abies"
 
 #' @rdname fit_data
-"fit_Pinus_sylvestris"
+"fit_Pinus_nigra"
 
 #' @rdname fit_data
-"fit_Pinus_uncinata"
-
-#' @rdname fit_data
-"fit_Populus_tremula"
-
-#' @rdname fit_data
-"fit_Prunus_padus"
-
-#' @rdname fit_data
-"fit_Quercus_faginea"
+"fit_Pinus_halepensis"
 
 #' @rdname fit_data
 "fit_Quercus_ilex"
+
+#' @rdname fit_data
+"fit_Fagus_sylvatica"
+
+#' @rdname fit_data
+"fit_Quercus_robur"
+
+#' @rdname fit_data
+"fit_Betula"
 
 #' @rdname fit_data
 "fit_Quercus_petraea"
@@ -98,10 +62,43 @@
 "fit_Quercus_pyrenaica"
 
 #' @rdname fit_data
-"fit_Quercus_robur"
-
-#' @rdname fit_data
 "fit_Quercus_suber"
 
 #' @rdname fit_data
+"fit_Pinus_pinea"
+
+#' @rdname fit_data
+"fit_Abies_alba"
+
+#' @rdname fit_data
+"fit_Carpinus_betulus"
+
+#' @rdname fit_data
+"fit_Pinus_uncinata"
+
+#' @rdname fit_data
+"fit_Fraxinus_excelsior"
+
+#' @rdname fit_data
+"fit_Quercus_faginea"
+
+#' @rdname fit_data
+"fit_Alnus_glutinosa"
+
+#' @rdname fit_data
+"fit_Populus_tremula"
+
+#' @rdname fit_data
+"fit_Acer_campestre"
+
+#' @rdname fit_data
+"fit_Acer_pseudoplatanus"
+
+#' @rdname fit_data
+"fit_Larix_decidua"
+
+#' @rdname fit_data
 "fit_Salix_caprea"
+
+#' @rdname fit_data
+"fit_Prunus_padus"

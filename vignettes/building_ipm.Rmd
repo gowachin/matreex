@@ -1,0 +1,352 @@
+---
+title: "Building IPM"
+output: 
+    rmarkdown::html_vignette:
+        toc: true # table of content true
+    github_document:
+        toc: true # table of content true
+vignette: >
+  %\VignetteIndexEntry{Building IPM}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+bibliography: references.bib 
+link-citations: true
+---
+
+<style>
+body {
+text-align: justify}
+</style>
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+This vignette exposes how the **integral projection models** (later named IPM) are built and some mathematical explanations of the integration within `{matreex}` package. The package can model the dynamics of monospecific or multispecific tree communities. It comprises four chapters about 1. default function call, 2. methods for Gauss Legendre, 3. midbin integration, and 4. more code examples for specific calls.
+
+The basic `{matreex}` functions are shown in [a previous introductory vignette](matreex.html).
+
+# Rapid description of the Integral Projection Model
+
+Details on the fitting and the integration of IPM model can be found in @ellner2016.
+Briefly, an IPM predicts the size distribution, $n(z', t+1)$, of a population at time t+1 from its size distribution at time t, $n(z, t)$, with $z$ the size at t and $z'$ the size at $t + 1$,
+based on the following equation (@ellner2016): 
+
+$$
+n(z', t+1) = \int_{L}^{U} K(z', z) n(z, t) dz 
+$$
+
+with $L$ and $U$ being, respectively, the lower and upper integration sizes for the kernel $K$.
+
+The kernel $K(z' ,z)$ can be split into the survival and growth kernel $P(z' ,z)$ and the fecundity kernel $F(z', z)$, as follows : $K(z' ,z) = P(z' ,z) + F(z' ,z)$ .
+
+The fecundity kernel $F(z', z)$ gives the size distribution of newly recruited trees at time $t+1$ as a function of the size distribution at time t. The survival and growth kernel $P(z', z)$ is defined as $P(z', z) = s(z) \times G(z', z)$, $s$ being the survival function and $G$ the growth function. 
+The kernel $K(z' ,z)$, thus, integrates three key vital rate functions: growth, survival, and recruitment. The kernel $P$ is numerically approximated with a big iteration matrix and the continuous size distribution $n$ is approximated by a big state vector. The dimension and width of the size classes are selected to ensure an accurate numerical integration of the kernel $P$. Details on the numerical integration are given below and in @kunstler2021 and @guyennon2023 . 
+<!--The figure 1 presents the structure and approach of the IPM. -->
+Note, that this package does not cover the statistical fitting of the vital rates functions.
+
+<!--
+## Pipeline example
+
+Below is a simple script to show default function calls. To build an IPM for a species, we need the fitted models for growth, survival and recruitment in a `fit_sgr` class (see the main vignette for class explanations). A vector of climatic variables is also needed, as it represent the climate of our simulations.
+
+
+```{r, example code}
+library(matreex)
+species <- "Pinus_pinea"
+# You can choose any species in the dataset.
+data("fit_species") # available species
+
+# Data sets ####
+# load data with fit models and place it in fit object.
+data(list = paste0("fit_", species))
+
+# load data et select optimum climate (see ?climate_species)
+data("climate_species")
+climate <- subset(
+    climate_species, 
+    climate_label == "optimum" & sp == species, select = -c(sp, climate_label)
+)
+
+# Integration ####
+# Integration of IP. They are to large to be stored with the package.
+IPM <- make_IPM(
+    species = species, climate = climate, fit =  fit_Pinus_pinea,
+    clim_lab = "optimum clim",
+    mesh = c(m = 700, L = 90,
+             U = as.numeric(fit_Pinus_pinea$info[["max_dbh"]]) * 1.1),
+    BA = 0:3#0
+)
+#> Launching integration loop
+#> GL integration occur on 27 cells
+#> midbin integration occur on 25 cells
+#> Loop done.                                                   
+#> Time difference of 22.6 secs
+```
+
+```{r, echo = FALSE, eval = FALSE}
+devtools::load_all()
+IPM <- make_IPM(
+    species = species, climate = climate, fit =  fit_Pinus_pinea,
+    clim_lab = "optimum clim",
+    mesh = c(m = 6, L = 100,  U = 1300), diag_tresh = 500, level = 12,
+    BA = 0:3#0
+)
+```
+
+
+**The BA range will limit the range of basal area that the IPM can simulate so it's best to set it between 0 and a large value such as 200.** This example is a smaller range of BA to speed up computations, the integration time of 200 matrices is measured in minutes.
+-->
+
+# Methods
+
+To build the IPM we combine two different integration approaches in this package: Gauss-Legendre (GL) and Mid-bin. The first one is more precise but takes a lot more time, whereas the second is rapid but results in poorer approximation, particularly for complex shapes of the growth kernel.
+
+## Band matrix
+
+To speed up computations, several methods are used : 
+
+- The upper half of the matrix is not integrated because it represents negative growth which is impossible with our fitted models.
+
+- Only cells next to the diagonal are integrated because tree growth is very slow. These cells are integrated either with Gauss-Legendre or Mid-bin methods. Gauss-Legendre is used close to the diagonal, corresponding to small growth values, for which we expect the largest probabilities in the growth kernel. The number of cells integrated in GL is named $N_{int}$ and covers growth up $50 mm$ by default. After $50 mm$ growth, the integration is done with the Mid-bin method, for 25 cells.
+
+- Since the integration takes place over a band matrix parallel to the diagonal, it is possible to integrate a matrix along $z$ and $\delta_z$ using a change of dimension where $\delta_z = z_{t+1} - z_t$. This allows to vectorise the computation.
+
+- The GL method uses different levels of integration for the two dimensions of integration. This will be explained in more detail in the next chapters.
+
+```{r band_matrix, engine='tikz', fig.ext = 'png', engine.opts = list(template = "tex/tikz.tex"), echo = FALSE, eval=TRUE, fig.cap="Transition between IPM and the integrated band matrix. Dashed line is the identity where $z_t = z_{t+1}$ and dark blue distribution is an expected distribution of the growth kernel."}
+\begin{tikzpicture}[scale = 0.5, every node/.style={scale=0.5}]
+    \foreach \i in {3,2.5,...,0}{
+    {\fill[blue!20] (\i, 5-\i-2) -- (5,5-\i-2) -- (5,5) -- (\i,5);}
+    }
+    \foreach \i in {4,3.5,...,0}{
+    {\fill[red!50] (\i, 5-\i-1) -- (5,5-\i-1) -- (5,5) -- (\i,5);}
+    }
+    \foreach \i in {5,4.5,...,0.5}{
+    {\fill[gray!50] (\i, 5-\i) -- (5,5-\i) -- (5,5) -- (\i,5);}
+    }
+    
+    \draw (0,0) grid[step=.5] (5,5);
+    \draw (2.5,5) node[above]{$z_t$} ;
+    \draw (0,2.5) node[left]{$z_{t+1}$} ;
+    \draw(0,5) node[above] {$L$};
+    \draw(5,5) node[above] {$U$};
+    
+    \draw(6,4) node[fill=gray!50,right] {Un-integrated};
+    \draw(6,3.5) node[right] {$m = 10$ ; $h = 2.5$};
+    \draw(6,3) node[fill=red!50,right] {Gauss-Legendre};
+    \draw(6,2.5) node[right] {$diag\_tresh = 5$ ; $N_{intGL} = 2$};
+    \draw(6,2) node[fill=blue!20,right] {Midbin};
+    \draw(6,1.5) node[right] {$N_{intMB} = 2$};
+    
+    \node[draw,text width=5cm, right] at (6,0.5) {
+    $L$: Lower value of the mesh \\
+    $U$: Upper value of the mesh
+    %$mesh = [L + h / 2, U - h / 2]$ with $m$ element \\
+    %$N_{int} = sum((mesh - (L + \frac{h}{2}) < tresh)$
+    };
+    
+    \draw[line width=1pt, fill=teal, color=teal] (0.75,4.25) .. controls (0.87,4.12)  and (1,3.9) .. (1,3.8)
+                                              .. controls (1,3.75) and (0.8, 3.62) .. (0.8,3) -- (0.75, 0);
+    \draw[line width=1pt, dashed] (0,5) -- (5,0);
+
+    
+    \fill[red!50] (0, -2) -- (5,-2) -- (5, -1) -- (0,-1);
+    \draw (0,-2) grid[step=.5] (5,-1);
+    \draw (2.5,-1) node[above]{$z_t$} ;
+    \draw (-0.25,-1.5) node[left]{$\delta_{z}$} ;
+    \draw(0,-1) node[above] {$L$};
+    \draw(5,-1) node[above] {$U$};
+    \draw[->] (5.25,-1) -- (5.25,-2);
+    \draw(5.25,-1) node[right] {0};
+    \draw(5.25,-2) node[right] {$N_{int}$};
+
+    \draw(6,-1.5) node[right] {Band Matrix for Gauss-Legendre};
+    
+    \draw [>=stealth, ->] (0,4.5) to [out=-150,in=90] (-1.3, 2.5) to [out=-90,in=150] (0,-1.5);
+    
+\end{tikzpicture}
+```
+
+
+## Gauss Legendre
+
+$N_{int}$ is defined by the `mesh` argument of the functions. From  the `mesh` argument, a $mesh_{size}$ vector is defined by values between $L+h$ and $U-h$, with $h = \frac{U - L}{m}$. $N_{int}$ is the index of the last cell for which $(mesh_{size} - (L + \frac{h}{2}) < tresh$ is true. Where $tresh$ is the maximum growth for which GL is applied (by default 50mm). We can also understand it as
+
+$$N_{int} \approx \frac{tresh}{h}  \approx \frac{tresh \times m}{U - L}$$
+
+For each cell under Gauss-Legendre integration method, multiple integration levels are used: on $size_t$ we integrate at $level = 3$ whereas on $\delta_z$ we integrate at $level = \frac{level_{param}}{3}$. The input parameter $level_{param}$ default value is 420. This is used because as seen earlier we expect most variation to exist along the $\delta_z$ axis.
+
+The position of the nodes and their weights is given by the `statmod::gauss.quad()` function. A correction is however applied in order to offset the position of the nodes on the $\delta_z$ axis because the growth to reach the same value of $z_{t+1}$ is larger for a point corresponding to a smaller value of $z_{t}$ within the cell than for a point at larger value of $z_{t}$ within the cell. The offset value is the position of the nodes on $z_t$.
+
+```{r gauss_legendre_offset, engine='tikz', fig.ext = 'png', engine.opts = list(template = "tex/tikz.tex"), echo = FALSE, eval=TRUE, fig.cap="Integration offset on $\\delta_z$ for a single cell $y$. Level for $\\delta_z$ is an example. The diagonal dashed line is the identity where $\\delta_z = z_t$ and the horizontal dotted line marks the cell limit."}
+\begin{tikzpicture}[scale = 0.5, every node/.style={scale=0.5}]
+
+    \draw[dotted] (0, 0) -- (5,0) -- (5, 5) -- (0,5) -- cycle;
+    % \draw (0,-1) grid[step=5, dotted] (5,6);
+    \draw[] (0, -1) -- (5,-1) -- (5, 6) -- (0,6) -- cycle;
+    \draw[line width=0.2pt, dashed] (0,5) -- (5,0);
+    
+
+    \node at (1.25,0.5-1.25) [circle,fill,inner sep=1pt]{};
+    \node at (1.25,1.5-1.25) [circle,fill,inner sep=1pt]{};
+    \node at (1.25,2.5-1.25) [circle,fill,inner sep=1pt]{};
+    \node at (1.25,3.5-1.25) [circle,fill,inner sep=1pt]{};
+    \node at (1.25,4.5-1.25) [circle,fill,inner sep=1pt]{};
+
+    \node at (2.5,0.5) [circle,fill,inner sep=1pt]{};
+    \node at (2.5,1.5) [circle,fill,inner sep=1pt]{};
+    \node at (2.5,2.5) [circle,fill,inner sep=1pt]{};
+    \node at (2.5,3.5) [circle,fill,inner sep=1pt]{};
+    \node at (2.5,4.5) [circle,fill,inner sep=1pt]{};
+
+    \node at (3.75,0.5+1.25) [circle,fill,inner sep=1pt]{};
+    \node at (3.75,1.5+1.25) [circle,fill,inner sep=1pt]{};
+    \node at (3.75,2.5+1.25) [circle,fill,inner sep=1pt]{};
+    \node at (3.75,3.5+1.25) [circle,fill,inner sep=1pt]{};
+    \node at (3.75,4.5+1.25) [circle,fill,inner sep=1pt]{};
+
+    \draw (2.5,6) node[above]{$z_t$} ;
+    \draw (0,2.5) node[left]{$\delta_{z}$} ;
+    \draw[|-|] (5.25,0) -- (5.25,5);
+    \draw(5.25,2.5) node[right] {$h$};
+
+    \draw(6,3) node[right] {$z_t$ $level = 3$};
+    \draw(6,2) node[right] {$\delta_{z} level = 5$};
+
+    \fill[red!50] (0, -4) -- (5,-4) -- (5, -3) -- (0,-3);
+    \draw (0,-4) grid[step=.5] (5,-3);
+    \draw (2.5,-3) node[above]{$z_t$} ;
+    \draw (-0.25,-3.5) node[left]{$\delta_{z}$} ;
+    \draw(0,-3) node[above] {$L$};
+    \draw(5,-3) node[above] {$U$};
+    \draw[->] (5.25,-3) -- (5.25,-4);
+    \draw(5.25,-3) node[right] {0};
+    \draw(5.25,-4) node[right] {$N_{int}$};
+
+    \draw(.25,0.25) node[] {$y$};
+    \draw(.25,-3.75) node[] {$y$};
+
+    \draw [>=stealth, ->] (0,4.5) to [out=-150,in=90] (-0.75, 2.5) to [out=-90,in=130] (0,-3.75);
+
+\end{tikzpicture}
+```
+
+What we need to compute is the predicted size $g(z_{t+1})$ depending on the mean annual growth $\mu_G(z)$ at each node. Because the log diameter growth follows a normal kernel as : 
+
+$$f(log(\frac{\delta_z}{y})) \sim \mathcal{N}(\mu,\sigma^2)$$
+We can write the kernel of diameter $z_{t+1}$ as : 
+
+$$g(z_{t+1}) = \frac{f(\mu_G(z))}{\delta_z} = \frac{f(log(\delta_z))}{\delta_z}$$
+
+## Midbin
+
+For each cell under Mid-bin integration method, a single level is used on $z_{t+1}$, and on $size_t$ we integrate at $level = 3$.
+
+The position of the nodes is regular, in order to space them equally between $L - h/2$ and $U = h/2$. Each node has the same weight.
+
+```{r, engine='tikz', fig.ext = 'png', engine.opts = list(template = "tex/tikz.tex"), echo = FALSE, eval=TRUE , fig.cap="Mid bin integration."}
+\begin{tikzpicture}[scale = 0.5, every node/.style={scale=0.5}]
+
+    \draw (0,0) grid[step=5] (5,5);
+
+    \node at (1.25,2.5) [circle,fill,inner sep=1pt]{};
+
+    \node at (2.5,2.5) [circle,fill,inner sep=1pt]{};
+
+    \node at (3.75,2.5) [circle,fill,inner sep=1pt]{};
+
+    \draw (2.5,5) node[above]{$z_t$} ;
+    \draw (0,2.5) node[left]{$\delta_{z}$} ;
+    \draw[|-|] (5.25,0) -- (5.25,5);
+    \draw(5.25,2.5) node[right] {$h$};
+
+    \draw(6,3) node[right] {$z_t$ $level = 3$};
+
+    \fill[blue!50] (0, -2) -- (5,-2) -- (5, -1) -- (0,-1);
+    \draw (0,-2) grid[step=.5] (5,-1);
+    \draw (2.5,-1) node[above]{$z_t$} ;
+    \draw (-0.25,-1.5) node[left]{$\delta_{z}$} ;
+    \draw(0,-1) node[above] {$L$};
+    \draw(5,-1) node[above] {$U$};
+    \draw[->] (5.25,-1) -- (5.25,-2);
+    \draw(5.25,-1) node[right] {0};
+    \draw(5.25,-2) node[right] {$N_{int}$};
+
+    \draw(.25,0.25) node[] {$y$};
+    \draw(.25,-1.75) node[] {$y$};
+
+    \draw [>=stealth, ->] (0,4.5) to [out=-150,in=90] (-0.75, 2.5) to [out=-90,in=130] (0,-1.75);
+
+
+\end{tikzpicture}
+```
+
+## Code option examples
+
+Few specific settings allow to test partial integration, this section will list few of them.
+
+Beyond some points, the levels values cancel integration. For example we can deactivate the Gauss-Legendre integration with a negative `diag_tresh`. If the mid-bin integration has values abose `0.001`, a message will indicate an insufficient integration.
+
+```{r no_GL}
+IPM <- make_IPM(
+    species = species, climate = climate, fit =  fit_Pinus_pinea,
+    clim_lab = "optimum clim",
+    mesh = c(m = 700, L = 90,
+             U = as.numeric(fit_Pinus_pinea$info[["max_dbh"]]) * 1.1),
+    BA = 0:30,
+    diag_tresh = -1
+)
+
+#> Launching integration loop
+#> GL integration won't occur because of negative treshold
+#> midbin integration occur on 25 cells
+#> Loop done.
+#> Time difference of 1.49 secs
+```
+
+To deactivate mid-bin integration, the `midbin_tresh` must be set to 0.
+
+```{r no midbin}
+IPM <- make_IPM(
+    species = species, climate = climate, fit =  fit_Pinus_pinea,
+    clim_lab = "optimum clim",
+    mesh = c(m = 700, L = 90,
+             U = as.numeric(fit_Pinus_pinea$info[["max_dbh"]]) * 1.1),
+    BA = 0:30,
+    midbin_tresh = 0
+)
+
+#> Launching integration loop
+#> GL integration occur on 27 cells
+#> midbin integration won't occur because of treshold at 0
+#> Loop done.
+#> Time difference of 21.2 secs
+```
+
+Obviously we can integrate with everything desactivated, which is really fast and not really helpfull.
+
+```{r nothing}
+IPM <- make_IPM(
+    species = species, climate = climate, fit =  fit_Pinus_pinea,
+    clim_lab = "optimum clim",
+    mesh = c(m = 700, L = 90,
+             U = as.numeric(fit_Pinus_pinea$info[["max_dbh"]]) * 1.1),
+    BA = 0:30,
+    diag_tresh = -1,
+    midbin_tresh = 0
+)
+
+#> Launching integration loop
+#> GL integration occur on 27 cells
+#> midbin integration won't occur because of treshold at 0
+#> Loop done.
+#> Time difference of 21.2 secs
+```
+
+
+
+

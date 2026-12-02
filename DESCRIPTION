@@ -1,13 +1,14 @@
 Package: matreex
-Title: matreex: Simulation IPM for forest dynamic depending on climatic variables from Kunstler et al (2020)
-Version: 0.4.0
+Title: Matreex: Simulation IPM for Forest Dynamic Depending on Climatic Variables from Kunstler et Al (2020)
+Version: 1.0.0
 Authors@R: c(
     person("Maxime", "Jaunatre", comment = c(ORCID = "0009-0002-2816-1677"), email = "maxime.jaunatre@inrae.fr", role = c("aut", "cre", "trl")),
     person("Julien", "Barrere", comment = c(ORCID = "0000-0002-6686-726X"), email = "julien.barrere@inrae.fr", role = "aut"),
-    person("Thomas", "Cordonnier", comment = c(ORCID = "0000-0003-3684-4662"), email = "thomas.cordonnier@inrae.fr", role = "aut"),
-    person("Arnaud", "Guyennon", comment = c(ORCID = "0000-0003-2178-3801"), email = "arnaud.guyennon@inrae.fr", role = "aut"),
+    person("Thomas", "Cordonnier", comment = c(ORCID = "0000-0003-3684-4662"), email = "thomas.cordonnier@onf.fr", role = "aut"),
+    person("Arnaud", "Guyennon", comment = c(ORCID = "0000-0003-2178-3801"), role = "aut"),
     person("Bjoern", "Reineking", comment = c(ORCID = "0000-0001-5277-9181"), email = "bjoern.reineking@inrae.fr", role = "aut"),
-    person("Laura", "Touzot", comment = c(ORCID = "0000-0003-0445-554X"), email = "laura.touzot@inrae.fr", role = "aut"),
+    person("Anne", "Baranger", comment = c(ORCID = "0000-0001-6929-6362"), role = "ctb"),
+    person("Laura", "Touzot", comment = c(ORCID = "0000-0003-0445-554X"), role = "ctb"),
     person("INRAE", role = "cph"),
     person("Georges", "Kunstler", comment = c(ORCID = "0000-0002-2544-1940"), email = "georges.kunstler@inrae.fr", role = "aut")
   )
@@ -26,11 +27,11 @@ Imports:
     rlang,
     statmod,
     stats,
-    tidyr
+    tidyr,
+    ggplot2
 Suggests: 
     lifecycle,
     covr,
-    ggplot2,
     knitr,
     latex2exp,
     rmarkdown,
@@ -43,6 +44,6 @@ Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true
 LazyDataCompression: bzip2
-URL: https://github.com/gowachin/matreex
+URL: https://forge.inrae.fr/lessem/rpackages/matreex 
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.3
+RoxygenNote: 7.3.3

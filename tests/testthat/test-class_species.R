@@ -20,7 +20,7 @@ test_that("new_species works", {
                          rdi_coef = NULL, disturb_coef = NULL,
                          recruit_fun = exp_recFun(params = IPM$fit$rec$params_m,
                                                   list_covs = IPM$climatic),
-                         info = c(species = "Yggdrasil", clim_lab = "1", type = "Undefined")),
+                         info = c(species = "Yggdrasil", clim_lab = "1", type = "Undefined", mat_size = 0)),
                          class = "species"))
 
     class(IPM) <- "mu_gr"
@@ -33,7 +33,7 @@ test_that("new_species works", {
             harv_lim = c(dth = 175, dha = 575, hmax = 1),
             disturb_fun = def_disturb,
             rdi_coef = NULL, disturb_coef = NULL, recruit_fun = "to define",
-            info = c(species = "Yggdrasil", clim_lab = "1", type = "Undefined")),
+            info = c(species = "Yggdrasil", clim_lab = "1", type = "Undefined", mat_size = 0)),
             class = "species")
     )
 
@@ -73,7 +73,7 @@ test_that("validate_species ipm works", {
     names(tmp$info) <- c("sp", "clim_lab")
     expect_error(
         validate_species(tmp),
-        "species class must have info of elements species, clim_lab and type"
+        "species class must have info of elements species, clim_lab, type and mat_size"
     )
 
     class(x$IPM) <- "mu_growth"
@@ -126,7 +126,7 @@ test_that("old_ipm2species works", {
                 a0 = -5.81, a1 = 0, b = 2.9, c = 0.0052,
                 dbh.intercept = -0.787, dbh.slope = 0.00793,
                 logratio.intercept = 0.468, logratio.slope = 2.92, row.names = 64L),
-            type = "Broadleaf"
+            type = "Broadleaf", mat_size = 0
             )
     )
 
@@ -143,7 +143,8 @@ test_that("old_ipm2species works", {
                 a0 = -5.81, a1 = 0, b = 2.9, c = 0.0052,
                 dbh.intercept = -0.787, dbh.slope = 0.00793,
                 logratio.intercept = 0.468, logratio.slope = 2.92, row.names = 64L),
-            type = "Broadleaf"
+            type = "Broadleaf",
+            mat_size = 0
         )
     )
 
@@ -157,8 +158,8 @@ test_that("def_init works", {
     set.seed(666)
     expect_equal(
         def_init(x),
-        c(10.56114746134755, 1e-04, 1e-04, 10.4850290591089, 10.4597783699702,
-          1e-04)
+        c(5.18307596765353, 5.17059364762027, 5.1581413885613, 5.14571911808125,
+          5.13332676395911, 5.12096425414777)
     )
 
     set.seed(666)
@@ -180,8 +181,8 @@ test_that("def_init works", {
     set.seed(666)
     expect_equal(
         foo(x),
-        c(211.220949226951, 0, 0, 209.698581182179, 209.193567399403,
-          0)
+        c(103.661519353071, 103.411872952405, 103.162827771226, 102.914382361625,
+          102.666535279182, 102.419285082955)
     )
 
     foo <- def_init_k(c(12, 2, 0, 40, 0, 5))

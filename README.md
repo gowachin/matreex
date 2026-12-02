@@ -1,14 +1,17 @@
-# {matreex} <img src="man/figures/logo.png" align="right" height="138" />
+# {matreex} <img src="man/figures/logo.png" align="right" height="138" alt="matreex logo"/>
 <!-- badges: start -->
-[![R build status](https://github.com/gowachin/matreex/workflows/R-CMD-check/badge.svg)](https://github.com/gowachin/matreex/actions?workflow=R-CMD-check)
+[![R build status](https://forge.inrae.fr/lessem/rpackages/matreex/badges/joss/pipeline.svg)](https://forge.inrae.fr/lessem/rpackages/matreex/-/pipelines)
+<!--
+![coverage](https://forge.inrae.fr/lessem/rpackages/matreex/badges/joss/coverage.svg?job=coverage)
+-->
 [![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
-[![](https://img.shields.io/badge/devel%20version-0.4.0-blue.svg)](https://github.com/gowachin/matreex)
+[![version number](https://img.shields.io/badge/devel%20version-1.0.0-blue.svg)](https://gitlab.com/gowachin/matreex)
 [![SWH](https://archive.softwareheritage.org/badge/origin/https://github.com/gowachin/matreex/)](https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/gowachin/matreex)
 <!-- badges: end -->
 
-The goal of this package is to run integrated projection models of tree species in single or multi-specific density dependence context. The simulations return the size distribution dynamics along time. These models can be completed with different harvest and disturbance models and be runned untile equilibrium.
+This R package aims to simulate tree population dynamics with integral projection models for single or multiple species, both including density dependence. The simulations return the size distribution of each species at each time step. These models can include different harvest and disturbance events. The package includes a function to run the model until equilibrium.
 
-Main methods have been developped for [Kunstler *et al* (2020)](https://doi.org/10.1111/1365-2745.13533) and [Guyennon *et al* 2023](https://onlinelibrary.wiley.com/doi/10.1111/geb.13640) as well as european treee species growth/survival/recruitment models.
+The growth,survival, and recruitment functions for key European tree species have been developed in [Kunstler *et al* (2020)](https://doi.org/10.1111/1365-2745.13533), [Guyennon *et al* 2023](https://onlinelibrary.wiley.com/doi/10.1111/geb.13640), and [Barrere *et al* 2024](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/1365-2435.14489).
 
 ## Installation
 
@@ -16,7 +19,7 @@ Main methods have been developped for [Kunstler *et al* (2020)](https://doi.org/
 
 This package relies on very few packages listed below, that you can install with the following code.
 
-```
+```{r}
 deps <- c('checkmate', 'cli', 'dplyr', 'here', 'Matrix', 
           'purrr', 'rlang', 'statmod', 'stats', 'tidyr')
 for (i in deps ){
@@ -28,44 +31,53 @@ for (i in deps ){
 ### Stable version
 
 <!-- 
-Be aware that anyone who installs directly from GitHub will need to explicitly request vignettes, e.g. with devtools::install_github(dependencies = TRUE, build_vignettes = TRUE).
+Be aware that anyone who installs directly from Gitlab will need to explicitly request vignettes, e.g. with devtools::install_gitlab(dependencies = TRUE, build_vignettes = TRUE).
 -->
 
-You can install the `{matreex}` package from [github](https://github.com/gowachin/matreex) with :
+You can install the `{matreex}` package from [GitLab](https://forge.inrae.fr/lessem/rpackages/matreex) with :
 
-```
+```{r}
 # install.packages("remotes")
-remotes::install_github("gowachin/matreex")
+remotes::install_gitlab("lessem/rpackages/matreex", host = "https://forge.inrae.fr")
 ```
 
 ### Development version
 
-You can install the development version of {matreex} from github with :
+You can install the development version of `{matreex}` from GitLab with :
+It require you to have git installed.
 
-```
+```{r}
 # install.packages("remotes")
-remotes::install_github("gowachin/matreex", ref = "dev")
+remotes::install_git("https://forge.inrae.fr/lessem/rpackages/matreex", 
+                     ref = "dev")
 ```
 
-
-**If you install the development version of this package, please check the NEWS.md or [changelog](https://gowachin.github.io/matreex/news/index.html) regularly. The package is in active development and some changes may break your code !**
+**If you install the development version of this package, please check the NEWS.md or [changelog](https://lessem.pages-forge.inrae.fr/rpackages/matreex/index.html) regularly. The package is in active development and some changes may break your code !**
 
 ## Usage Guide
 
-[Getting started vignette](https://gowachin.github.io/matreex/articles/matreex.html) is now available to run basic simulations with `{matreex}` package.
+[Getting started vignette](https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/matreex.html) is now available to run basic simulations with `{matreex}` package.
 
-A second [vignette about harvesting](https://gowachin.github.io/matreex/articles/Harvesting.html) module is also available. 
+For more scenario customisation, two vignettes about [harvesting](https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/Harvesting.html) and [disturbance](https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/Disturbance.html) are availables.
 
-A third [vignette about disturbance](https://gowachin.github.io/matreex/articles/Disturbance.html) module is also available. 
+Lastly, few vignettes introduce more in depth explanation about [IPM integration](https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/building_ipm.html), the possibility of [climatic variation](https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/mu_simulation.html) and [Individual Based Model (IBM)](https://lessem.pages-forge.inrae.fr/rpackages/matreex/articles/Individuals.html).
 
 ## Support
 
-Issues are centralized on [the github project.](https://github.com/gowachin/matreex/issues). 
+Issues are centralized on [the GitHub mirror project](https://github.com/gowachin/matreex/issues).
 
 ## Roadmap
 
-Future dev is listed on the github repository project to keep tracks of what we are working on.
-Link is [here](https://github.com/gowachin/matreex/projects/1)
+Future dev is listed on the GitLab repository project to keep track of what we are working on.
+All tasks are [linked to this issue board.](https://forge.inrae.fr/lessem/rpackages/matreex/-/boards)
+
+## Contribution
+
+External contributions are welcome on the [public GitHub repository](https://github.com/gowachin/matreex/), where any user can reports bugs, request features and contribute code. Contributions are accepted when coming from [GitHub pull-requests](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request)
+
+This package is actively developped in [INRAE GitLab](https://forge.inrae.fr/lessem/rpackages/matreex/). This GitLab instance is reserved to academics contributions and thus require a French research institute account for contribution or reporting issues. Accounts can be openned for major contributions, during academic projects and paper publication.
+
+A script is available to run tests and see if the package documentation works once you have edited it. It is available in `dev/run_all_test.R`.
 
 ## License
 
@@ -115,4 +127,3 @@ For open source projects, say how it is licensed.
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
 -->
-

@@ -15,6 +15,7 @@
 #' @param disturb_coef Species coefficient  for disturbance reaction. These
 #' values and names are highly dependent on the disturbance function.
 #' \code{BAtarget}, \code{ct} and \code{t}.
+#' Fitted values are associated to this package, see details.
 #' Should return a population state as it's take it in input, with less
 #' population than before. Unless you want zombie trees. It represent the
 #' distribution of the population to harvest
@@ -26,9 +27,13 @@
 #' }
 #' @param rdi_coef Coefficient for RDI curve used in even harvest.
 #' The model require the intercept and slope.
+#' Fitted values are associated to this package, see details.
+#' @param mat_size Size above which the individual of this species are mature
+#' and contribute to fecundity.
+#' Fitted values are associated to this package, see details.
 #' @param type Type of the tree, choosing between "Broadleaf" and "Coniferous".
 #' This value is only used during biotic disturbance with a specific disturb_fun.
-#' This is experimental
+#' This is experimental.
 #'
 #' @keywords internal
 #' @export
@@ -37,6 +42,7 @@ new_species <- function(IPM, init_pop,
                         harv_lim = c(dth = 175, dha = 575, hmax = 1),
                         rdi_coef = NULL,
                         disturb_coef = NULL,
+                        mat_size = NULL,
                         type = c("Undefined", "Broadleaf", "Coniferous")
                         ){
 
@@ -50,6 +56,27 @@ new_species <- function(IPM, init_pop,
     } else {
         stop("IPM must either be an ipm or mu_gr object.")
     }
+    if(is.null(mat_size)){
+        mat_size <- 0
+    } else if (mat_size == "sp"){
+        mat_size <- subset(matreex::species_maturity, species == sp_name(IPM))$dbh_mat_mm
+    }
+
+    if(!is.null(rdi_coef)){
+        if(rdi_coef[[1]] == "sp"){
+            rdi_coef <- drop(as.matrix(
+                subset(matreex::rdi_coef, species == sp_name(IPM),
+                       select = c("intercept", "slope"))
+            ))
+        }
+    }
+
+    if(!is.null(disturb_coef)){
+        if(unlist(disturb_coef)[[1]] == "sp"){
+            disturb_coef <- subset(matreex::disturb_coef, species == sp_name(IPM))
+        }
+    }
+
 
     species <- list(
         IPM = IPM, init_pop = init_pop,
@@ -57,7 +84,8 @@ new_species <- function(IPM, init_pop,
         disturb_fun = disturb_fun,
         rdi_coef = rdi_coef, disturb_coef = disturb_coef,
         recruit_fun = rec,
-        info = c(species = sp_name(IPM), clim_lab = climatic(IPM), type = type)
+        info = c(species = sp_name(IPM), clim_lab = climatic(IPM), type = type,
+                 mat_size = mat_size)
     )
 
     class(species) <- "species"
@@ -113,8 +141,8 @@ validate_species <- function(x){
     }
     # check infos ####
     assertCharacter(values$info, any.missing = FALSE)
-    if(any(names(values$info) != c("species", "clim_lab", "type"))){
-        stop("species class must have info of elements species, clim_lab and type")
+    if(any(names(values$info) != c("species", "clim_lab", "type", "mat_size"))){
+        stop("species class must have info of elements species, clim_lab, type and mat_size")
     }
 
     invisible(x)
@@ -154,6 +182,12 @@ validate_species <- function(x){
 #'   }
 #' }
 #'
+#' Fitted values for rdi_coef, disturb_coef and mat_size are associated with
+#' the package with the names \code{data("rdi_coef")} \code{data("disturb_coef")}
+#' and \code{data("species_maturity")}. When using the \code{species()} function
+#' providing \code{species(..., rdi_coef = "sp")} allow the function to load the
+#' data from the package if the species is present in \code{data("fit_species")}.
+#'
 #' @aliases harvest_fun init_pop recruit_fun
 #'
 #' @export
@@ -161,6 +195,7 @@ species <- function(IPM, init_pop = def_init, harvest_fun = def_harv,
                     disturb_fun = def_disturb,
                     harv_lim = c(dth = 175, dha = 575, hmax = 1),
                     rdi_coef = NULL, disturb_coef = NULL,
+                    mat_size = NULL,
                     type = c("Undefined", "Broadleaf", "Coniferous")){
 
     type <- match.arg(type)
@@ -169,6 +204,7 @@ species <- function(IPM, init_pop = def_init, harvest_fun = def_harv,
         IPM = IPM, init_pop = init_pop, harvest_fun = harvest_fun,
         disturb_fun = disturb_fun,
         harv_lim = harv_lim, rdi_coef = rdi_coef, disturb_coef = disturb_coef,
+        mat_size = mat_size,
         type = type
     ))
 
@@ -240,9 +276,13 @@ old_ipm2species <- function(species, climatic = 1,
     type <- matreex::tree_type
     type <- type[type$species == species, "type"]
 
+    mat <- matreex::species_maturity
+    mat_size <- mat[mat$species == species,"dbh_mat_mm"]
+
     res <- species(
         IPM = res_ipm, init_pop = init_pop, harvest_fun = harvest,
-        disturb_fun  = disturb, rdi_coef = rdi, disturb_coef = disturb_c,
+        disturb_fun = disturb, rdi_coef = rdi, disturb_coef = disturb_c,
+        mat_size = mat_size,
         type = type
     )
 
@@ -271,15 +311,17 @@ old_ipm2species <- function(species, climatic = 1,
 def_init <- function(mesh, SurfEch = 0.03) {
     ct <- drop(Buildct(mesh = mesh, SurfEch = SurfEch))
     ini <- exp(runif(1, -.005, -1e-4) * mesh)
-    alea <- rbinom(length(mesh), 1, runif(1, .6, .9)) == 1
-    while(all(alea)){ # because god knows it's fucking possible that alea is
-                      # all FALSE and it will return NaN
-        alea <- rbinom(length(mesh), 1, runif(1, .6, .9)) == 1
-    }
-    ini[alea] <- 0
-    res <- as.numeric(ini / sum(ct * ini) )
-    res <- res + 1e-4 # HACK to limit falling in floating point trap !
-                      # also line to add BA later if needed
+    # alea <- rbinom(length(mesh), 1, runif(1, .6, .9)) == 1
+    # while(all(alea)){ # because god knows it's fucking possible that alea is
+    #                   # all FALSE and it will return NaN
+    #     alea <- rbinom(length(mesh), 1, runif(1, .6, .9)) == 1
+    # }
+    # ini[alea] <- 0
+    res <- as.numeric(ini / sum(ct * ini))
+    # res <- res + 1e-4 # HACK to limit falling in floating point trap !
+    # also line to add BA later if needed
+    res[mesh == 0] <- 0
+    res <- res
     return(res)
 }
 
@@ -386,6 +428,126 @@ def_init_k <- function(x){
     return(fun)
 }
 
+#' Default individual population initialization
+#'
+#' The population will initiate with a random distribution to match a basal area
+#' of 1.
+#'
+#' @inheritParams def_init
+#'
+#' @family functions for initiating species population during simulation
+#'
+#' @export
+def_init_pop <- function(mesh, SurfEch = 0.03){
+    x <- def_init(mesh = mesh, SurfEch = SurfEch)
+    res <- X2Pop(x, mesh)
+    return(res)
+}
+
+
+#' Init population at BA
+#'
+#' This function modify the def_init function to start at a given BA with
+#' the same process of random distribution.
+#'
+#' @inheritParams def_initBA
+#'
+#'
+#' @import checkmate
+#' @family functions for initiating species population during simulation
+#'
+#' @export
+def_initBA_pop <- function(BA = 1, fun = c("def_init", "def_init_even")){
+
+    def_fun <- def_initBA(BA = BA, fun = fun)
+
+    fun <- function(mesh, SurfEch = 0.03){
+        x <- def_fun(mesh = mesh, SurfEch = SurfEch)
+        res <- X2Pop(x, mesh)
+        return(res)
+    }
+    return(fun)
+}
+
+#' Init population with precise distribution
+#'
+#' @param x Population to draw systematically. This vector should
+#' be composed of values in \code{[-lag, maxdbh]} values.
+#' This is the distribution for the sampled plot.
+#'
+#' @details
+#' Possible values are :
+#' \describe{
+#'  \item{size in \eqn{[1; \inf [}}{diameter in $mm$ for a single tree}
+#'  \item{size in \eqn{]-lag; -1]}}{coded value for individual in the lag.
+#'  When a new individual is recruited, it will start at the maximum lag
+#'  value (-lag) and grow with \eqn{s_{t+1} = s_t + 1}.
+#'  When \eqn{s_t = 1}, then \eqn{s_{t+1} = 90}.}
+#'  \item{size = 0}{coded value for a dead individual.
+#'  These individuals are removed from memory during a simulation.}
+#'  }
+#'
+#' @return
+#' Function similar def_init but with no random effect anymore.
+#'
+#' @import checkmate
+#' @family functions for initiating species population during simulation
+#'
+#' @export
+def_init_kpop <- function(x){
+
+    assertNumeric(x, any.missing = FALSE) # lower is max lag ? how to check this ?
+    assertTRUE(length(x) > 0)
+    if(length(x) == 0){
+        warning(paste0("length(x) is equal to 0, the species will not be present",
+                       " in the forest. Be sure this is intentional."))
+    }
+
+    force(x)
+    fun <- function(mesh, SurfEch = 0.03) {
+        if(abs(min(x)) > sum(mesh == 0)){
+            stop(paste0("A species initiate with a define size distribution ",
+                        "where an individual as a longer lag than it's mesh. ",
+                        "Check sp$init_pop functions using def_init_kpop !"))
+        }
+        return(x)
+    }
+    return(fun)
+}
+
+
+#' Init population from plantation, after even clear cut
+#'
+#' @param species name of the species. This allows to extract the parameters
+#' from matreex::distrib_planting dataset, that have been computed by Georges in
+#' issue #13.
+#'
+#' @details
+#' This function may replace def_init_even() in the long term.
+#'
+#'
+#' @export
+def_init_planting <- function(species){
+    # dev
+    # species <- "Fagus_sylvatica"
+    distrib <- matreex::distrib_planting
+    pms <- distrib[distrib$species == species,]
+    if(nrow(pms) != 1){
+        stop("This species does not retrieve any row from matreex::distrib_planting dataset. Check the format of the species column.")
+    }
+    force(pms)
+    fun <- function(mesh, SurfEch = 0.03) {
+
+        x <- dnorm(log(mesh), mean = pms$mean_DBH_log, sd = pms$sd_DBH_log)/
+            (sum(dnorm(log(mesh), mean = pms$mean_DBH_log, sd = pms$sd_DBH_log)))
+        x <- x * pms$Nha
+        x[x < 1e-11] <- 0 # this teshold is the same as the IPM minimal non null values
+
+        return(x * SurfEch)
+    }
+
+    return(fun)
+}
 
 #' Default population harvest
 #'
